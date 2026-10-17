@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Secure Audio Communication
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<!-- =====================================================
+     BACKGROUND
+===================================================== -->
+
+<div class="background-orb orb-one"></div>
+<div class="background-orb orb-two"></div>
+<div class="background-orb orb-three"></div>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<header class="navbar glass">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            🔐
+        </div>
+
+        <div>
+            <h1>
+                Secure Audio
+            </h1>
+
+            <span>
+                Communication
+            </span>
+        </div>
+
+    </div>
+
+
+    <nav class="nav-tabs">
+
+        <button
+            type="button"
+            class="nav-button active"
+            data-tab="hide"
+        >
+            🔒 Hide Message
+        </button>
+
+        <button
+            type="button"
+            class="nav-button"
+            data-tab="extract"
+        >
+            🔓 Extract Message
+        </button>
+
+        <button
+            type="button"
+            class="nav-button"
+            data-tab="detect"
+        >
+            🧠 Detect
+        </button>
+
+        <button
+            type="button"
+            class="nav-button"
+            data-tab="about"
+        >
+            ℹ About
+        </button>
+
+    </nav>
+
+
+    <button
+        type="button"
+        id="themeToggle"
+        class="theme-toggle"
+        title="Change theme"
+    >
+        🌙
+    </button>
+
+</header>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="container">
+
+
+<!-- =====================================================
+     HIDE MESSAGE
+===================================================== -->
+
+<section
+    class="page-panel active"
+    data-panel="hide"
+>
+
+    <div class="hero">
+
+        <div>
+
+            <span class="eyebrow">
+                STEP 01
+            </span>
+
+            <h2>
+                Hide a Secret Message
+            </h2>
+
+            <p>
+                Encrypt your message using AES-256-GCM
+                and hide it inside a WAV audio file.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <form
+        id="hideForm"
+        class="glass form-card"
+    >
+
+        <!-- AUDIO -->
+
+        <div class="form-section">
+
+            <label>
+                Audio File
+            </label>
+
+            <div
+                class="dropzone"
+                id="hideDropzone"
+                role="button"
+                tabindex="0"
+            >
+
+                <input
+                    type="file"
+                    id="hideAudio"
+                    accept=".wav,audio/wav"
+                    hidden
+                >
+
+                <div class="upload-icon">
+                    🎵
+                </div>
+
+                <h3>
+                    Drop your WAV file here
+                </h3>
+
+                <p>
+                    or click to browse
+                </p>
+
+                <div
+                    id="hideFileName"
+                    class="file-name"
+                >
+                    No file selected
+                </div>
+
+            </div>
+
+            <div
+                id="hideCapacity"
+                class="capacity"
+            >
+                Select a WAV file to check capacity.
+            </div>
+
+        </div>
+
+
+        <!-- MESSAGE -->
+
+        <div class="form-section">
+
+            <label for="hideMessage">
+                Secret Message
+            </label>
+
+            <textarea
+                id="hideMessage"
+                name="message"
+                rows="6"
+                placeholder="Type your secret message here..."
+                required
+            ></textarea>
+
+            <div
+                id="messageCounter"
+                class="input-info"
+            >
+                0 bytes
+            </div>
+
+        </div>
+
+
+        <!-- PASSWORD -->
+
+        <div class="form-section">
+
+            <label for="hidePassword">
+                Encryption Password
+            </label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="hidePassword"
+                    name="password"
+                    placeholder="Enter a strong password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    data-toggle-password="hidePassword"
+                >
+                    👁
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- METHOD -->
+
+        <div class="form-section">
+
+            <label for="hideMethod">
+                Steganography Method
+            </label>
+
+            <select
+                id="hideMethod"
+                name="method"
+            >
+
+                <option value="lsb">
+                    LSB — Least Significant Bit
+                </option>
+
+                <option value="phase">
+                    Phase Coding
+                </option>
+
+            </select>
+
+            <small>
+                LSB works with mono and stereo WAV files.
+                Phase coding requires mono audio.
+            </small>
+
+        </div>
+
+
+        <!-- SUBMIT -->
+
+        <button
+            type="submit"
+            id="hideSubmit"
+            class="primary-button"
+        >
+
+            <span id="hideSpinner" class="spinner hidden"></span>
+
+            <span>
+                🔐 Hide Message in Audio
+            </span>
+
+        </button>
+
+    </form>
+
+
+    <!-- RESULT -->
+
+    <div
+        id="hideResult"
+        class="glass result-card hidden"
+    >
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h3>
+            Message Hidden Successfully
+        </h3>
+
+        <p>
+            Your encrypted message has been embedded
+            into the WAV audio file.
+        </p>
+
+
+        <!-- AUDIO PLAYER -->
+
+        <div class="audio-result">
+
+            <h4>
+                🎧 Stego Audio Preview
+            </h4>
+
+            <audio
+                id="hideAudioPlayer"
+                controls
+                preload="metadata"
+            >
+                Your browser does not support audio playback.
+            </audio>
+
+        </div>
+
+
+        <!-- DOWNLOAD -->
+
+        <a
+            id="hideDownload"
+            class="download-button"
+            href="#"
+            download="audio_stego.wav"
+        >
+            ⬇ Download Stego WAV
+        </a>
+
+        <p class="download-note">
+            Download this file and use it in the
+            <strong>Extract Message</strong> section.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     EXTRACT MESSAGE
+===================================================== -->
+
+<section
+    class="page-panel"
+    data-panel="extract"
+>
+
+    <div class="hero">
+
+        <div>
+
+            <span class="eyebrow">
+                STEP 02
+            </span>
+
+            <h2>
+                Extract the Secret Message
+            </h2>
+
+            <p>
+                Upload the stego WAV file generated by
+                this application and enter the same password.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <form
+        id="extractForm"
+        class="glass form-card"
+    >
+
+        <!-- AUDIO -->
+
+        <div class="form-section">
+
+            <label>
+                Stego WAV File
+            </label>
+
+            <div
+                class="dropzone"
+                id="extractDropzone"
+                role="button"
+                tabindex="0"
+            >
+
+                <input
+                    type="file"
+                    id="extractAudio"
+                    accept=".wav,audio/wav"
+                    hidden
+                >
+
+                <div class="upload-icon">
+                    🔊
+                </div>
+
+                <h3>
+                    Drop the stego WAV here
+                </h3>
+
+                <p>
+                    or click to browse
+                </p>
+
+                <div
+                    id="extractFileName"
+                    class="file-name"
+                >
+                    No file selected
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PASSWORD -->
+
+        <div class="form-section">
+
+            <label for="extractPassword">
+                Password
+            </label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="extractPassword"
+                    name="password"
+                    placeholder="Enter the same password used during hiding"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    data-toggle-password="extractPassword"
+                >
+                    👁
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- METHOD -->
+
+        <div class="form-section">
+
+            <label for="extractMethod">
+                Steganography Method
+            </label>
+
+            <select
+                id="extractMethod"
+                name="method"
+            >
+
+                <option value="lsb">
+                    LSB — Least Significant Bit
+                </option>
+
+                <option value="phase">
+                    Phase Coding
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button
+            type="submit"
+            id="extractSubmit"
+            class="primary-button"
+        >
+
+            <span
+                id="extractSpinner"
+                class="spinner hidden"
+            ></span>
+
+            <span>
+                🔓 Extract Message
+            </span>
+
+        </button>
+
+    </form>
+
+
+    <!-- RESULT -->
+
+    <div
+        id="extractResult"
+        class="glass result-card hidden"
+    >
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h3>
+            Message Extracted
+        </h3>
+
+        <p>
+            The original message was successfully
+            decrypted.
+        </p>
+
+
+        <div class="message-output">
+
+            <textarea
+                id="extractMessage"
+                readonly
+                rows="8"
+            ></textarea>
+
+        </div>
+
+
+        <button
+            type="button"
+            id="copyExtracted"
+            class="secondary-button"
+        >
+            📋 Copy Message
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     DETECT
+===================================================== -->
+
+<section
+    class="page-panel"
+    data-panel="detect"
+>
+
+    <div class="hero">
+
+        <div>
+
+            <span class="eyebrow">
+                STEP 03
+            </span>
+
+            <h2>
+                ML Audio Steganalysis
+            </h2>
+
+            <p>
+                Analyze the WAV file using Random Forest
+                and CNN models.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <form
+        id="detectForm"
+        class="glass form-card"
+    >
+
+        <div class="form-section">
+
+            <label>
+                Audio File
+            </label>
+
+            <div
+                class="dropzone"
+                id="detectDropzone"
+                role="button"
+                tabindex="0"
+            >
+
+                <input
+                    type="file"
+                    id="detectAudio"
+                    accept=".wav,audio/wav"
+                    hidden
+                >
+
+                <div class="upload-icon">
+                    🧠
+                </div>
+
+                <h3>
+                    Drop WAV file here
+                </h3>
+
+                <p>
+                    or click to browse
+                </p>
+
+                <div
+                    id="detectFileName"
+                    class="file-name"
+                >
+                    No file selected
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <button
+            type="submit"
+            id="detectSubmit"
+            class="primary-button"
+        >
+
+            <span
+                id="detectSpinner"
+                class="spinner hidden"
+            ></span>
+
+            <span>
+                🧠 Analyze Audio
+            </span>
+
+        </button>
+
+    </form>
+
+
+    <!-- DETECTION RESULT -->
+
+    <div
+        id="detectResult"
+        class="hidden"
+    >
+
+        <div class="model-grid">
+
+
+            <!-- RANDOM FOREST -->
+
+            <div class="glass model-card">
+
+                <div class="model-icon">
+                    🌲
+                </div>
+
+                <h3>
+                    Random Forest
+                </h3>
+
+                <div
+                    id="rfProbability"
+                    class="probability"
+                >
+                    0%
+                </div>
+
+                <div class="progress">
+
+                    <div
+                        id="rfBar"
+                        class="progress-bar"
+                    ></div>
+
+                </div>
+
+                <div
+                    id="rfLabel"
+                    class="prediction-label"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <!-- CNN -->
+
+            <div class="glass model-card">
+
+                <div class="model-icon">
+                    🧠
+                </div>
+
+                <h3>
+                    CNN
+                </h3>
+
+                <div
+                    id="cnnProbability"
+                    class="probability"
+                >
+                    0%
+                </div>
+
+                <div class="progress">
+
+                    <div
+                        id="cnnBar"
+                        class="progress-bar"
+                    ></div>
+
+                </div>
+
+                <div
+                    id="cnnLabel"
+                    class="prediction-label"
+                >
+                    -
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- AGREEMENT -->
+
+        <div class="glass agreement-card">
+
+            <h3>
+                Model Agreement
+            </h3>
+
+            <span
+                id="agreementBadge"
+                class="badge"
+            >
+                -
+            </span>
+
+        </div>
+
+
+        <!-- SPECTROGRAM -->
+
+        <div class="glass spectrogram-card">
+
+            <h3>
+                Log-Power Spectrogram
+            </h3>
+
+            <img
+                id="spectrogram"
+                src=""
+                alt="Audio spectrogram"
+            >
+
+            <a
+                id="spectrogramDownload"
+                class="download-button"
+                href="#"
+                download="spectrogram.png"
+            >
+                ⬇ Download Spectrogram
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     ABOUT
+===================================================== -->
+
+<section
+    class="page-panel"
+    data-panel="about"
+>
+
+    <div class="hero">
+
+        <div>
+
+            <span class="eyebrow">
+                PROJECT
+            </span>
+
+            <h2>
+                Secure Audio Communication
+            </h2>
+
+            <p>
+                Cryptography + Steganography + Machine Learning
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="about-grid">
+
+        <div class="glass about-card">
+
+            <div class="about-icon">
+                🔐
+            </div>
+
+            <h3>
+                AES-256-GCM
+            </h3>
+
+            <p>
+                The secret message is encrypted before
+                it is hidden in the audio.
+            </p>
+
+        </div>
+
+
+        <div class="glass about-card">
+
+            <div class="about-icon">
+                🎵
+            </div>
+
+            <h3>
+                Audio Steganography
+            </h3>
+
+            <p>
+                Encrypted information is embedded inside
+                WAV audio using LSB or Phase Coding.
+            </p>
+
+        </div>
+
+
+        <div class="glass about-card">
+
+            <div class="about-icon">
+                🧠
+            </div>
+
+            <h3>
+                ML Steganalysis
+            </h3>
+
+            <p>
+                Random Forest and CNN models analyze
+                audio for possible hidden information.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ARCHITECTURE -->
+
+    <div class="glass architecture">
+
+        <h3>
+            System Architecture
+        </h3>
+
+        <div class="architecture-flow">
+
+            <div class="architecture-box">
+                Secret Message
+            </div>
+
+            <div class="arrow">
+                →
+            </div>
+
+            <div class="architecture-box">
+                AES-256-GCM
+            </div>
+
+            <div class="arrow">
+                →
+            </div>
+
+            <div class="architecture-box">
+                Steganography
+            </div>
+
+            <div class="arrow">
+                →
+            </div>
+
+            <div class="architecture-box">
+                Stego WAV
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+</main>
+
+
+<!-- =====================================================
+     TOAST
+===================================================== -->
+
+<div
+    id="toastContainer"
+    class="toast-container"
+></div>
+
+
+<script
+    src="{{ url_for('static', filename='script.js') }}"
+></script>
+
+</body>
+
+</html>
